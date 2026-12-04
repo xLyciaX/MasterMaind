@@ -49,7 +49,8 @@ function settingPhase() {
   btnActiveHoles = btnSecretHoles;
   activatePeg(btnActiveHoles);
   btnCheck.onclick = function () {
-    processColors(btnActiveHoles);
+    secretCode = processColors(btnActiveHoles);
+    console.log(secretCode);
     guessingPhase(btnSecretHoles);
   };
 }
@@ -60,12 +61,46 @@ function guessingPhase(btnSecretHoles) {
   btnSecretHoles.forEach((node) => node.removeAttribute("data-color"));
   changeClassList(btnSecretHoles, "hole", "secret__slot");
   btnActiveHoles = document.querySelectorAll(".row.is-active .hole");
-  console.log(btnActiveHoles);
   activatePeg(btnActiveHoles);
   updateCheckBtn();
   btnCheck.onclick = function () {
-    console.log("check answer!");
+    const feedback = checkAnswer();
+    showHint(feedback);
+    // nextRound();
   };
+}
+
+function checkAnswer() {
+  let goodPlace = 0;
+  let goodColor = 0;
+  let secretCopy = [...secretCode];
+  const answer = processColors(btnActiveHoles);
+  answer.forEach((ans, idx) => {
+    if (ans === secretCode[idx]) {
+      goodPlace++;
+      secretCopy.splice(idx-(4-secretCopy.length),1);
+    }
+  });
+  console.log(secretCopy);
+  answer.forEach(ans=>{
+    let wasGoodColor = false;
+    secretCopy.forEach(scr=>{
+        if(ans === scr) wasGoodColor = true;
+    })
+    if(wasGoodColor) goodColor++;
+  })
+  return [goodPlace, goodColor];
+}
+
+function showHint(feedback) {
+  console.log(feedback);
+  const feedbackPeg = document.querySelectorAll(
+    ".row.is-active .feedback__key",
+  );
+  for (let i = 0; i < feedback[0] + feedback[1]; i++) {
+    if (i < feedback[0]) feedbackPeg[i].classList.add("feedback__key--exact");
+    else feedbackPeg[i].classList.add("feedback__key--partial");
+  }
 }
 
 function clearActiveHoles() {
@@ -74,9 +109,11 @@ function clearActiveHoles() {
 }
 
 function processColors(nodeList) {
+  const colorList = [];
   nodeList.forEach((node) => {
-    secretCode.push(node.getAttribute("data-color"));
+    colorList.push(node.getAttribute("data-color"));
   });
+  return colorList;
 }
 
 function changeBtnCheckText(text) {

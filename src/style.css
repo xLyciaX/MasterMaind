@@ -50,8 +50,8 @@
   --hole: #15172a;
 
   /* Feedback keys */
-  --key-exact: #0b0c14;   /* right color, right spot */
-  --key-partial: #f5f5f7; /* right color, wrong spot */
+  --key-exact: #3ad11b;   /* right color, right spot */
+  --key-partial: #ffef9c; /* right color, wrong spot */
 
   /* Sizes */
   --peg-size: 2.25rem;
@@ -497,13 +497,13 @@ a {
 
 .feedback__key--exact {
   background-color: var(--key-exact);
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1.5px rgba(#3ad11b);
   animation: peg-in 240ms ease-out;
 }
 
 .feedback__key--partial {
   background-color: var(--key-partial);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 2px rgba(#ffef9c);
   animation: peg-in 240ms ease-out;
 }
 
