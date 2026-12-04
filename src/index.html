@@ -6,7 +6,7 @@
   <meta name="description" content="Master Mind – a logic game in the browser. Crack the hidden color code.">
   <title>Master Mind 🧠</title>
 
-  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,10 +54,10 @@
         <div class="board__secret secret" aria-label="Secret code">
           <span class="secret__icon" aria-hidden="true">🔒</span>
           <div class="secret__slots">
-            <span class="secret__slot"></span>
-            <span class="secret__slot"></span>
-            <span class="secret__slot"></span>
-            <span class="secret__slot"></span>
+            <button class="secret__slot" type="button" aria-label="Secret slot 1"></button>
+            <button class="secret__slot" type="button" aria-label="Secret slot 2"></button>
+            <button class="secret__slot" type="button" aria-label="Secret slot 3"></button>
+            <button class="secret__slot" type="button" aria-label="Secret slot 4"></button>
           </div>
         </div>
 
@@ -238,7 +238,7 @@
 
       <!-- Controls -->
       <div class="controls">
-        <button class="btn btn--ghost" type="button" data-action="undo">Undo</button>
+        <button class="btn btn--ghost" type="button" data-action="clear">Clear</button>
         <button class="btn btn--primary" type="button" data-action="check" disabled>Check</button>
       </div>
     </div>
