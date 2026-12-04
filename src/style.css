@@ -427,12 +427,6 @@ a {
     box-shadow var(--transition);
 }
 
-.row.is-active {
-  opacity: 1;
-  background-color: var(--board-row-active);
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
 .row.is-done {
   opacity: 1;
 }
