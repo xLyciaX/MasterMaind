@@ -420,7 +420,6 @@ a {
 
 .row {
   background-color: var(--board-row);
-  opacity: 0.5;
   transition:
     opacity var(--transition),
     background-color var(--transition),

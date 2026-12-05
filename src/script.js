@@ -19,13 +19,21 @@ colors.forEach((color) => {
   });
 });
 
-// Activation active holes
+// Activation holes
 function activatePeg(pegList) {
   pegList.forEach((hole) => {
+    hole.removeAttribute("disabled");
     hole.addEventListener("click", function () {
       hole.removeAttribute("data-color");
       updateCheckBtn();
     });
+  });
+}
+
+// Deactivation holes
+function deactivatePeg(pegList) {
+  pegList.forEach((hole) => {
+    hole.setAttribute("disabled", "");
   });
 }
 
@@ -66,29 +74,27 @@ function guessingPhase(btnSecretHoles) {
   btnCheck.onclick = function () {
     const feedback = checkAnswer();
     showHint(feedback);
-    // nextRound();
+    nextRound();
   };
 }
 
 function checkAnswer() {
+  const answer = processColors(btnActiveHoles);
   let goodPlace = 0;
   let goodColor = 0;
   let secretCopy = [...secretCode];
-  const answer = processColors(btnActiveHoles);
+  let answerCopy = [...answer];
   answer.forEach((ans, idx) => {
     if (ans === secretCode[idx]) {
       goodPlace++;
-      secretCopy.splice(idx-(4-secretCopy.length),1);
+      secretCopy.splice(idx - (4 - secretCopy.length), 1);
+      answerCopy.splice(idx - (4 - answerCopy.length), 1);
     }
   });
-  console.log(secretCopy);
-  answer.forEach(ans=>{
-    let wasGoodColor = false;
-    secretCopy.forEach(scr=>{
-        if(ans === scr) wasGoodColor = true;
-    })
-    if(wasGoodColor) goodColor++;
-  })
+  const setSecretCopy = new Set([...secretCopy]);
+  const setAnswerCopy = new Set([...answerCopy]);
+
+  goodColor = setSecretCopy.intersection(setAnswerCopy).size;
   return [goodPlace, goodColor];
 }
 
@@ -101,6 +107,15 @@ function showHint(feedback) {
     if (i < feedback[0]) feedbackPeg[i].classList.add("feedback__key--exact");
     else feedbackPeg[i].classList.add("feedback__key--partial");
   }
+}
+
+function nextRound() {
+  round++;
+  deactivatePeg(btnActiveHoles);
+  passActivate(".row.is-active", `.row[data-row="${round}"]`);
+  btnActiveHoles = document.querySelectorAll(".row.is-active .hole");
+  activatePeg(btnActiveHoles);
+  updateCheckBtn();
 }
 
 function clearActiveHoles() {
