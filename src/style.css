@@ -110,6 +110,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.is-won {
+  background:
+    radial-gradient(circle at 15% 20%, rgb(0, 255, 94), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgb(0, 255, 94), transparent 40%),
+    #eef8f0;
+}
+
+body.is-loose {
+  background:
+    radial-gradient(circle at 15% 20%, rgb(255, 0, 0), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgb(255, 0, 0), transparent 40%),
+    #eef8f0;
+}
+
 button {
   font: inherit;
   color: inherit;

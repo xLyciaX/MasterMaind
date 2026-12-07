@@ -6,6 +6,10 @@ let guessing = false;
 let btnActiveHoles;
 const btnClear = document.querySelector('.btn[data-action="clear"]');
 const btnCheck = document.querySelector('.btn[data-action="check"]');
+const btnNewGame = document.querySelector('.btn[data-action="new-game"]')
+const dialogWin = document.querySelector("#result-dialog");
+const dialogSetting = document.querySelector("#settings-dialog");
+
 settingPhase();
 
 // Activation peg from color palette
@@ -18,6 +22,10 @@ colors.forEach((color) => {
     updateCheckBtn();
   });
 });
+
+dialogWin
+  .querySelector(".btn--primary")
+  .addEventListener("click", () => dialogWin.close());
 
 // Activation holes
 function activatePeg(pegList) {
@@ -72,9 +80,14 @@ function guessingPhase(btnSecretHoles) {
   activatePeg(btnActiveHoles);
   updateCheckBtn();
   btnCheck.onclick = function () {
+    deactivatePeg(btnActiveHoles);
     const feedback = checkAnswer();
     showHint(feedback);
-    nextRound();
+    if (feedback[0] === 4) winGame();
+    else if (round === 10) looseGame();
+    else {
+      nextRound();
+    }
   };
 }
 
@@ -99,7 +112,6 @@ function checkAnswer() {
 }
 
 function showHint(feedback) {
-  console.log(feedback);
   const feedbackPeg = document.querySelectorAll(
     ".row.is-active .feedback__key",
   );
@@ -111,11 +123,38 @@ function showHint(feedback) {
 
 function nextRound() {
   round++;
-  deactivatePeg(btnActiveHoles);
   passActivate(".row.is-active", `.row[data-row="${round}"]`);
   btnActiveHoles = document.querySelectorAll(".row.is-active .hole");
   activatePeg(btnActiveHoles);
   updateCheckBtn();
+}
+
+function winGame() {
+  btnCheck.setAttribute("disabled", "");
+  btnClear.setAttribute("disabled", "");
+  dialogWin.querySelector(".dialog__emoji").textContent = "🎉";
+  dialogWin.querySelector(".dialog__title").textContent =
+    "You cracked the code!";
+  dialogWin.querySelector(".dialog__text").innerHTML =
+    `Solved in <strong>${round}</strong> tries!`;
+  dialogWin.showModal();
+  disablePalettePin()
+  document.body.classList.add('is-won'); 
+  showSecretCode();
+}
+
+function looseGame() {
+  btnCheck.setAttribute("disabled", "");
+  btnClear.setAttribute("disabled", "");
+  dialogWin.querySelector(".dialog__emoji").textContent = "💀";
+  dialogWin.querySelector(".dialog__title").textContent =
+    "You run out of tries!";
+  dialogWin.querySelector(".dialog__text").textContent =
+    "Good luck next time!";
+  dialogWin.showModal();
+  disablePalettePin();
+  document.body.classList.add('is-loose'); 
+  showSecretCode();
 }
 
 function clearActiveHoles() {
@@ -147,4 +186,22 @@ function changeClassList(btnSecretHoles, remove, add) {
     hole.classList.remove(remove);
     hole.classList.add(add);
   });
+}
+
+function disablePalettePin(){
+  colors.forEach((color) => {
+    const pin = document.querySelector(`.peg[data-color="${color}"]`);
+    pin.setAttribute("disabled", "");
+  });
+}
+
+function showSecretCode(){
+  const btnSecretHoles = document.querySelectorAll(
+    ".secret__slots .secret__slot",
+  );
+  changeClassList(btnSecretHoles, "secret__slot", "hole");
+  btnSecretHoles.forEach((hole, idx) => {
+    hole.setAttribute('disabled', "");
+    hole.setAttribute("data-color", secretCode[idx]);
+  })
 }
