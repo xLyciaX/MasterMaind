@@ -1,12 +1,16 @@
+"use strict";
+
 const colors = ["red", "blue", "green", "yellow", "purple"];
 let secretCode = [];
 let round = 1;
-let guessing = false;
+let points1 = 0;
+let points2 = 0;
+let activePlayer = 1;
 
 let btnActiveHoles;
 const btnClear = document.querySelector('.btn[data-action="clear"]');
 const btnCheck = document.querySelector('.btn[data-action="check"]');
-const btnNewGame = document.querySelector('.btn[data-action="new-game"]')
+const btnNewGame = document.querySelector('.btn[data-action="new-game"]');
 const dialogWin = document.querySelector("#result-dialog");
 const dialogSetting = document.querySelector("#settings-dialog");
 
@@ -48,11 +52,23 @@ function deactivatePeg(pegList) {
 // Clear active holes
 btnClear.addEventListener("click", clearActiveHoles);
 
+btnNewGame.addEventListener("click", function () {
+  clearAllHoles();
+  btnClear.removeAttribute("disabled", "");
+  enablePallettePin();
+  let round = 1;
+  settingPhase();
+});
+
 // Making button avaible when there is all holes choosen
 function updateCheckBtn() {
   document.querySelectorAll(".is-active .hole:not([data-color])").length
     ? btnCheck.setAttribute("disabled", "")
     : btnCheck.removeAttribute("disabled");
+}
+
+function settingPhase() {
+
 }
 
 function settingPhase() {
@@ -138,9 +154,11 @@ function winGame() {
   dialogWin.querySelector(".dialog__text").innerHTML =
     `Solved in <strong>${round}</strong> tries!`;
   dialogWin.showModal();
-  disablePalettePin()
-  document.body.classList.add('is-won'); 
+  disablePalettePin();
+  document.body.classList.add("is-won");
   showSecretCode();
+  if(activePlayer === 1) points1+=11-round;
+  else points2+=11-round;
 }
 
 function looseGame() {
@@ -149,11 +167,10 @@ function looseGame() {
   dialogWin.querySelector(".dialog__emoji").textContent = "💀";
   dialogWin.querySelector(".dialog__title").textContent =
     "You run out of tries!";
-  dialogWin.querySelector(".dialog__text").textContent =
-    "Good luck next time!";
+  dialogWin.querySelector(".dialog__text").textContent = "Good luck next time!";
   dialogWin.showModal();
   disablePalettePin();
-  document.body.classList.add('is-loose'); 
+  document.body.classList.add("is-loose");
   showSecretCode();
 }
 
@@ -188,20 +205,44 @@ function changeClassList(btnSecretHoles, remove, add) {
   });
 }
 
-function disablePalettePin(){
+function disablePalettePin() {
   colors.forEach((color) => {
     const pin = document.querySelector(`.peg[data-color="${color}"]`);
     pin.setAttribute("disabled", "");
   });
 }
 
-function showSecretCode(){
+function enablePallettePin() {
+  colors.forEach((color) => {
+    const pin = document.querySelector(`.peg[data-color="${color}"]`);
+    pin.removeAttribute("disabled");
+  });
+}
+
+function showSecretCode() {
   const btnSecretHoles = document.querySelectorAll(
     ".secret__slots .secret__slot",
   );
-  changeClassList(btnSecretHoles, "secret__slot", "hole");
   btnSecretHoles.forEach((hole, idx) => {
-    hole.setAttribute('disabled', "");
+    hole.setAttribute("disabled", "");
     hole.setAttribute("data-color", secretCode[idx]);
-  })
+  });
+}
+
+function clearAllHoles() {
+  const holes = document.querySelectorAll(".hole");
+  holes.forEach((hole) => hole.removeAttribute("data-color"));
+
+  const feedback = document.querySelectorAll(".feedback__key");
+  feedback.forEach((fdb) => {
+    fdb.classList.remove("feedback__key--exact");
+    fdb.classList.remove("feedback__key--partial");
+  });
+
+  const secretSlots = document.querySelectorAll(".secret__slot");
+  secretSlots.forEach((slt)=> slt.removeAttribute("data-color"));
+  console.log(secretSlots);
+
+  document.body.classList.remove("is-won");
+  document.body.classList.remove("is-loose");
 }
