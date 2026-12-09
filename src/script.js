@@ -13,8 +13,10 @@ const btnCheck = document.querySelector('.btn[data-action="check"]');
 const btnNewGame = document.querySelector('.btn[data-action="new-game"]');
 const dialogWin = document.querySelector("#result-dialog");
 const dialogSetting = document.querySelector("#settings-dialog");
-
-settingPhase();
+const playerLeft = document.querySelector('.player--left');
+const playerRight = document.querySelector('.player--right');
+const playerLeftPoints = playerLeft.querySelector('.player__score-value');
+const playerRightPoints = playerRight.querySelector('.player__score-value');
 
 // Activation peg from color palette
 colors.forEach((color) => {
@@ -30,6 +32,19 @@ colors.forEach((color) => {
 dialogWin
   .querySelector(".btn--primary")
   .addEventListener("click", () => dialogWin.close());
+
+settingPhase();
+
+function settingPhase() {
+  dialogSetting.showModal();
+  const btnSubmit = dialogSetting.querySelector('.btn[value="start"]');
+  btnSubmit.addEventListener('click', function(){
+    playerLeft.querySelector('.player__name').textContent = dialogSetting.querySelector('.field__input[name="player1"]').value;
+    playerRight.querySelector('.player__name').textContent = dialogSetting.querySelector('.field__input[name="player2"]').value;
+    settingCode();
+  })
+}
+
 
 // Activation holes
 function activatePeg(pegList) {
@@ -52,12 +67,13 @@ function deactivatePeg(pegList) {
 // Clear active holes
 btnClear.addEventListener("click", clearActiveHoles);
 
+//Add logic to new game button
 btnNewGame.addEventListener("click", function () {
   clearAllHoles();
   btnClear.removeAttribute("disabled", "");
   enablePallettePin();
-  let round = 1;
-  settingPhase();
+  round = 1;
+  settingCode();
 });
 
 // Making button avaible when there is all holes choosen
@@ -67,11 +83,8 @@ function updateCheckBtn() {
     : btnCheck.removeAttribute("disabled");
 }
 
-function settingPhase() {
 
-}
-
-function settingPhase() {
+function settingCode() {
   passActivate(".row", ".secret");
   changeBtnCheckText("Submit");
   const btnSecretHoles = document.querySelectorAll(
@@ -81,6 +94,7 @@ function settingPhase() {
   btnActiveHoles = btnSecretHoles;
   activatePeg(btnActiveHoles);
   btnCheck.onclick = function () {
+    changeActivePLayer();
     secretCode = processColors(btnActiveHoles);
     console.log(secretCode);
     guessingPhase(btnSecretHoles);
@@ -157,8 +171,8 @@ function winGame() {
   disablePalettePin();
   document.body.classList.add("is-won");
   showSecretCode();
-  if(activePlayer === 1) points1+=11-round;
-  else points2+=11-round;
+  if(activePlayer === 1) playerLeftPoints.textContent = Number(playerLeftPoints.textContent) + (11-round);
+  else playerRightPoints.textContent = Number(playerRightPoints.textContent) + (11-round);
 }
 
 function looseGame() {
@@ -172,6 +186,8 @@ function looseGame() {
   disablePalettePin();
   document.body.classList.add("is-loose");
   showSecretCode();
+  if(activePlayer === 1) playerLeftPoints.textContent = Number(playerLeftPoints.textContent) - 5 ;
+  else playerRightPoints.textContent = Number(playerRightPoints.textContent) - 5;
 }
 
 function clearActiveHoles() {
@@ -196,6 +212,12 @@ function passActivate(removeFrom, addTo) {
     .querySelector(`${removeFrom}.is-active`)
     .classList.remove("is-active");
   document.querySelector(addTo).classList.add("is-active");
+}
+
+function changeActivePLayer(){
+  const newActive = activePlayer % 2 + 1;
+  passActivate(`.player[data-player="${activePlayer}"]`, `.player[data-player="${newActive}"]`)
+  activePlayer = newActive;
 }
 
 function changeClassList(btnSecretHoles, remove, add) {
