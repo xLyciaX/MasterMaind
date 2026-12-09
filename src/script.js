@@ -85,6 +85,7 @@ function updateCheckBtn() {
 
 
 function settingCode() {
+  updatePlayersNames();
   passActivate(".row", ".secret");
   changeBtnCheckText("Submit");
   const btnSecretHoles = document.querySelectorAll(
@@ -220,6 +221,17 @@ function changeActivePLayer(){
   const newActive = activePlayer % 2 + 1;
   passActivate(`.player[data-player="${activePlayer}"]`, `.player[data-player="${newActive}"]`)
   activePlayer = newActive;
+}
+
+function updatePlayersNames(){
+  if (activePlayer === 1){
+    playerLeft.querySelector('.player__role').textContent = 'Codemaker';
+    playerRight.querySelector('.player__role').textContent = 'Codebreaker';
+  }
+  else{
+    playerRight.querySelector('.player__role').textContent = 'Codemaker';
+    playerLeft.querySelector('.player__role').textContent = 'Codebreaker';
+  }
 }
 
 function changeClassList(btnSecretHoles, remove, add) {
