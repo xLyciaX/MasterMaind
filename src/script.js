@@ -134,10 +134,12 @@ function checkAnswer() {
       answerCopy.splice(idx - (4 - answerCopy.length), 1);
     }
   });
-  const setSecretCopy = new Set([...secretCopy]);
-  const setAnswerCopy = new Set([...answerCopy]);
-
-  goodColor = setSecretCopy.intersection(setAnswerCopy).size;
+  goodColor = (secretCopy.filter(value => {
+    const idx = answerCopy.indexOf(value);
+    if (idx === -1) return false;
+    else answerCopy.splice(idx, 1);
+    return true;
+  })).length;
   return [goodPlace, goodColor];
 }
 
